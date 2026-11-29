@@ -1,0 +1,395 @@
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { COMPANY_PROFILE, MAIL_ENQUIRY_CONFIG } from '../../data/hemswatt.data';
+
+const ENQUIRY_TYPES = [
+  'PCD / Distribution Enquiry',
+  'Doctor / Medical Sample Request',
+  'International Export Enquiry',
+  'General Corporate Enquiry',
+] as const;
+
+@Component({
+  selector: 'app-contact-enquiry',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: `
+    <section id="contact" class="section section-tint">
+      <div class="container contact-grid">
+        <div class="contact-info">
+          <div class="section-title" style="margin-bottom: 1.5rem">
+            <span class="label">Contact</span>
+            <h2>Trade &amp; Medical Enquiry</h2>
+            <p>Reach out for distribution, product literature, or general enquiries.</p>
+          </div>
+
+          <dl class="contact-list">
+            <div>
+              <dt>Phone</dt>
+              <dd><a [href]="company.phoneHref">{{ company.phoneDisplay }}</a></dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd><a [href]="company.emailHref">{{ company.email }}</a></dd>
+            </div>
+            <div>
+              <dt>Office Address</dt>
+              <dd>
+                {{ company.address }}
+                <a
+                  class="map-link"
+                  href="https://maps.google.com/?q=BMHRC+Hospital+Bhopal+462038"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  View on Google Maps ↗
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="form-card">
+          @if (submittedRef(); as refId) {
+            <div class="success-box" role="status">
+              <span class="ref-tag">Ref #{{ refId }}</span>
+              <h3>Thank you, {{ form.controls.name.value }}</h3>
+              <p>
+                @if (sentViaApi()) {
+                  Your enquiry has been sent to {{ mailConfig.recipientEmail }}.
+                } @else {
+                  Your enquiry is ready. Click below to send it via your email app.
+                }
+              </p>
+
+              <div class="summary-preview">
+                <div><strong>Type:</strong> {{ form.controls.enquiryType.value }}</div>
+                <div><strong>Phone:</strong> {{ form.controls.phone.value }}</div>
+                <div><strong>Email:</strong> {{ form.controls.email.value }}</div>
+                <div><strong>Message:</strong> {{ form.controls.message.value }}</div>
+              </div>
+
+              <div class="success-actions">
+                @if (!sentViaApi()) {
+                  <a [href]="mailtoSummaryHref()" class="btn btn-primary">Send via Email App</a>
+                }
+                <button type="button" class="btn btn-secondary" (click)="resetForm()">
+                  New Enquiry
+                </button>
+              </div>
+            </div>
+          } @else {
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+              <label class="field">
+                <span>Enquiry Type</span>
+                <select formControlName="enquiryType">
+                  @for (type of enquiryTypes; track type) {
+                    <option [value]="type">{{ type }}</option>
+                  }
+                </select>
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Full Name *</span>
+                  <input type="text" formControlName="name" placeholder="Your name" />
+                  @if (showError('name')) {
+                    <small class="error">Please enter your name.</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>Clinic / Firm</span>
+                  <input type="text" formControlName="organization" placeholder="Optional" />
+                </label>
+              </div>
+
+              <div class="field-row">
+                <label class="field">
+                  <span>Phone *</span>
+                  <input type="tel" formControlName="phone" placeholder="+91 98XXXXXXXX" />
+                  @if (showError('phone')) {
+                    <small class="error">Enter a valid phone number.</small>
+                  }
+                </label>
+
+                <label class="field">
+                  <span>Email *</span>
+                  <input type="email" formControlName="email" placeholder="you@example.com" />
+                  @if (showError('email')) {
+                    <small class="error">Enter a valid email.</small>
+                  }
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Message *</span>
+                <textarea
+                  rows="4"
+                  formControlName="message"
+                  placeholder="Write your enquiry..."
+                ></textarea>
+                @if (showError('message')) {
+                  <small class="error">Please enter at least 10 characters.</small>
+                }
+              </label>
+
+              @if (submitError()) {
+                <p class="error" style="margin-bottom: 0.75rem">{{ submitError() }}</p>
+              }
+
+              <button type="submit" class="btn btn-primary submit-btn" [disabled]="submitting()">
+                {{ submitting() ? 'Sending...' : 'Send Enquiry' }}
+              </button>
+            </form>
+          }
+        </div>
+      </div>
+    </section>
+  `,
+  styles: `
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .contact-list {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+
+      dt {
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ink-subtle);
+      }
+
+      dd {
+        margin: 0.2rem 0 0;
+        font-weight: 600;
+        color: var(--navy);
+
+        a {
+          color: var(--blue);
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+
+    .map-link {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.84rem;
+    }
+
+    .form-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.95rem;
+
+      span {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--navy);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 0.68rem 0.85rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        font-family: inherit;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: #ffffff;
+
+        &:focus {
+          outline: none;
+          border-color: var(--blue);
+        }
+      }
+    }
+
+    .error {
+      color: #dc2626;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .submit-btn {
+      width: 100%;
+    }
+
+    .ref-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 0.4rem;
+    }
+
+    .success-box p {
+      margin-top: 0.4rem;
+      color: var(--ink-muted);
+    }
+
+    .summary-preview {
+      margin: 1rem 0;
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+    }
+
+    .success-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 860px) {
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
+})
+export class ContactEnquiryComponent {
+  private readonly fb = inject(FormBuilder);
+
+  readonly prefillTopic = input<string | null>(null);
+  readonly company = COMPANY_PROFILE;
+  readonly mailConfig = MAIL_ENQUIRY_CONFIG;
+  readonly enquiryTypes = ENQUIRY_TYPES;
+  readonly submittedRef = signal<string | null>(null);
+  readonly submitting = signal(false);
+  readonly sentViaApi = signal(false);
+  readonly submitError = signal<string | null>(null);
+
+  readonly form = this.fb.nonNullable.group({
+    enquiryType: [ENQUIRY_TYPES[0] as string],
+    name: ['', [Validators.required, Validators.minLength(2)]],
+    organization: [''],
+    phone: ['', [Validators.required, Validators.minLength(8)]],
+    email: ['', [Validators.required, Validators.email]],
+    message: ['', [Validators.required, Validators.minLength(10)]],
+  });
+
+  constructor() {
+    effect(() => {
+      const topic = this.prefillTopic();
+      if (topic) {
+        this.submittedRef.set(null);
+        this.form.controls.message.setValue(
+          `Hello HemsWatt Life Science team, I would like information regarding ${topic}.`
+        );
+      }
+    });
+  }
+
+  showError(field: 'name' | 'phone' | 'email' | 'message'): boolean {
+    const control = this.form.controls[field];
+    return control.invalid && (control.dirty || control.touched);
+  }
+
+  async onSubmit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.submitError.set(null);
+    const ref = `HLS-${Math.floor(100000 + Math.random() * 900000)}`;
+    const { mode, endpointUrl, accessKey } = this.mailConfig;
+
+    if (mode === 'mailto' || !endpointUrl) {
+      this.sentViaApi.set(false);
+      this.submittedRef.set(ref);
+      return;
+    }
+
+    this.submitting.set(true);
+    try {
+      const v = this.form.getRawValue();
+      const payload =
+        mode === 'web3forms'
+          ? { access_key: accessKey, subject: `[${ref}] ${v.enquiryType} - ${v.name}`, ...v }
+          : { referenceId: ref, ...v };
+
+      const res = await fetch(endpointUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      this.sentViaApi.set(true);
+      this.submittedRef.set(ref);
+    } catch {
+      this.submitError.set(
+        'Live mail endpoint could not be reached. Please verify MAIL_ENQUIRY_CONFIG or email us directly.'
+      );
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  mailtoSummaryHref(): string {
+    const v = this.form.getRawValue();
+    const subject = encodeURIComponent(`[${v.enquiryType}] Enquiry from ${v.name}`);
+    const body = encodeURIComponent(
+      `Name: ${v.name}\nOrganization: ${v.organization || 'N/A'}\nPhone: ${v.phone}\nEmail: ${v.email}\n\nMessage:\n${v.message}`
+    );
+    return `mailto:${this.company.email}?subject=${subject}&body=${body}`;
+  }
+
+  resetForm(): void {
+    this.submittedRef.set(null);
+    this.sentViaApi.set(false);
+    this.submitError.set(null);
+    this.form.reset({
+      enquiryType: ENQUIRY_TYPES[0],
+      name: '',
+      organization: '',
+      phone: '',
+      email: '',
+      message: '',
+    });
+  }
+}
