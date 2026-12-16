@@ -1,11 +1,12 @@
 import { Component, output } from '@angular/core';
-import { COMPANY_PROFILE } from '../../data/hemswatt.data';
+import { RouterLink } from '@angular/router';
+import { COMPANY_PROFILE, PRODUCTS } from '../../data/hemswatt.data';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [BrandLogoComponent],
+  imports: [BrandLogoComponent, RouterLink],
   template: `
     <footer class="site-footer">
       <div class="container footer-top">
@@ -17,13 +18,16 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
           <a href="#segments" (click)="go($event, 'segments')">Divisions</a>
           <a href="#about" (click)="go($event, 'about')">About</a>
           <a href="#contact" (click)="go($event, 'contact')">Contact</a>
+          @for (product of products; track product.slug) {
+            <a [routerLink]="['/products', product.slug]">{{ product.plainName }}</a>
+          }
         </nav>
       </div>
 
       <div class="container footer-bottom">
         <p>
-          Medical Notice: CloxoDerm™ 4X Cream is an Rx topical formulation to be used under the
-          guidance of a registered medical practitioner.
+          Medical Notice: CloxoDerm™ 4X Cream and AciWatt SP Tablets are prescription (Rx)
+          medicines, to be used only under the guidance of a registered medical practitioner.
         </p>
         <p>
           © {{ company.establishment }} {{ company.brandName }} • {{ company.businessType }} •
@@ -77,6 +81,7 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 export class FooterComponent {
   readonly navigateSection = output<string>();
   readonly company = COMPANY_PROFILE;
+  readonly products = PRODUCTS;
 
   go(event: Event, sectionId: string): void {
     event.preventDefault();

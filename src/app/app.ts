@@ -1,88 +1,29 @@
-import { AfterViewInit, Component, OnDestroy, signal } from '@angular/core';
-import { AboutCompanyComponent } from './components/about-company/about-company.component';
-import { ContactEnquiryComponent } from './components/contact-enquiry/contact-enquiry.component';
+import { ViewportScroller } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { FooterComponent } from './components/footer/footer.component';
-import { HeroComponent } from './components/hero/hero.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
-import { ProductShowcaseComponent } from './components/product-showcase/product-showcase.component';
-import { SegmentsComponent } from './components/segments/segments.component';
+import { NavigationService } from './services/navigation.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    NavbarComponent,
-    HeroComponent,
-    ProductShowcaseComponent,
-    SegmentsComponent,
-    AboutCompanyComponent,
-    ContactEnquiryComponent,
-    FooterComponent,
-  ],
+  imports: [NavbarComponent, RouterOutlet, FooterComponent],
   template: `
-    <app-navbar
-      [activeSection]="activeSection()"
-      (navigateSection)="scrollToSection($event)"
-    />
+    <app-navbar [activeSection]="nav.activeSection()" (navigateSection)="nav.goToSection($event)" />
 
     <main>
-      <app-hero (navigateSection)="scrollToSection($event)" />
-
-      <app-product-showcase (requestProductEnquiry)="enquireAbout($event)" />
-
-      <app-segments (enquireDivision)="enquireAbout($event)" />
-
-      <app-about-company />
-
-      <app-contact-enquiry [prefillTopic]="enquiryTopic()" />
+      <router-outlet />
     </main>
 
-    <app-footer (navigateSection)="scrollToSection($event)" />
+    <app-footer (navigateSection)="nav.goToSection($event)" />
   `,
 })
-export class App implements AfterViewInit, OnDestroy {
-  readonly activeSection = signal('home');
-  readonly enquiryTopic = signal<string | null>(null);
+export class App {
+  readonly nav = inject(NavigationService);
 
-  private observer: IntersectionObserver | null = null;
-
-  ngAfterViewInit(): void {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-
-    const sectionIds = ['home', 'product', 'segments', 'about', 'contact'];
-    this.observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            this.activeSection.set(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 }
-    );
-
-    for (const id of sectionIds) {
-      const el = document.getElementById(id);
-      if (el) {
-        this.observer.observe(el);
-      }
-    }
-  }
-
-  ngOnDestroy(): void {
-    this.observer?.disconnect();
-  }
-
-  scrollToSection(sectionId: string): void {
-    this.activeSection.set(sectionId);
-    const el = document.getElementById(sectionId);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  enquireAbout(topic: string): void {
-    this.enquiryTopic.set(topic);
-    this.scrollToSection('contact');
+  constructor() {
+    // Keep section headings clear of the sticky header (same as scroll-padding-top in styles.scss).
+    inject(ViewportScroller).setOffset([0, 76]);
   }
 }

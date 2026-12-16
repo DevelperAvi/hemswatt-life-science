@@ -1,7 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
   <url>
     <loc>https://hemswatt.com/</loc>
     <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://hemswatt.com/products/cloxoderm-4x-cream/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <image:image>
+      <image:loc>https://hemswatt.com/images/cloxoderm-4x-campaign.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://hemswatt.com/products/aciwatt-sp-tablets/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <image:image>
+      <image:loc>https://hemswatt.com/images/aciwatt-sp-tablets.jpg</image:loc>
+    </image:image>
   </url>
 </urlset>

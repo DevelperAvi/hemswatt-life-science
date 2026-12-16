@@ -26,7 +26,7 @@ import { COMPANY_PROFILE } from '../../data/hemswatt.data';
 
           <div class="hero-actions">
             <button type="button" class="btn btn-primary" (click)="navigateSection.emit('product')">
-              View CloxoDerm™ 4X
+              View Products
             </button>
             <button
               type="button"
