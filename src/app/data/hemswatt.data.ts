@@ -70,8 +70,8 @@ export const COMPANY_PROFILE = {
   address: 'FH02, Near BMHRC Hospital, Bhopal – 462038',
   phoneDisplay: '+91 6232741110',
   phoneHref: 'tel:+916232741110',
-  email: 'hemswatt13@gmail.com',
-  emailHref: 'mailto:hemswatt13@gmail.com',
+  email: 'hemswatt@hemswatt.com',
+  emailHref: 'mailto:hemswatt@hemswatt.com',
   targetMarket: 'India & International',
   businessSegments: 'Allopathic & Nutraceutical',
 } as const;
@@ -352,17 +352,5 @@ export const UPCOMING_PRODUCTS: UpcomingProductSlot[] = [
   },
 ];
 
-export type MailTransportMode = 'mailto' | 'web3forms' | 'formspree' | 'api';
-
-export const MAIL_ENQUIRY_CONFIG: {
-  mode: MailTransportMode;
-  recipientEmail: string;
-  endpointUrl: string;
-  accessKey: string;
-} = {
-  // Switch mode to 'web3forms', 'formspree', or 'api' and set endpointUrl / accessKey to send live emails without opening a mail app.
-  mode: 'mailto',
-  recipientEmail: 'hemswatt13@gmail.com',
-  endpointUrl: '',
-  accessKey: '',
-};
+/** Script on the MilesWeb hosting that emails each enquiry (public/api/enquiry.php). */
+export const ENQUIRY_ENDPOINT = 'api/enquiry.php';

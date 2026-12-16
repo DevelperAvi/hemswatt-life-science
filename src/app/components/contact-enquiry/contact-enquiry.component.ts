@@ -1,6 +1,6 @@
 import { Component, effect, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { COMPANY_PROFILE, MAIL_ENQUIRY_CONFIG } from '../../data/hemswatt.data';
+import { COMPANY_PROFILE, ENQUIRY_ENDPOINT } from '../../data/hemswatt.data';
 
 const ENQUIRY_TYPES = [
   'PCD / Distribution Enquiry',
@@ -26,11 +26,15 @@ const ENQUIRY_TYPES = [
           <dl class="contact-list">
             <div>
               <dt>Phone</dt>
-              <dd><a [href]="company.phoneHref">{{ company.phoneDisplay }}</a></dd>
+              <dd>
+                <a [href]="company.phoneHref">{{ company.phoneDisplay }}</a>
+              </dd>
             </div>
             <div>
               <dt>Email</dt>
-              <dd><a [href]="company.emailHref">{{ company.email }}</a></dd>
+              <dd>
+                <a [href]="company.emailHref">{{ company.email }}</a>
+              </dd>
             </div>
             <div>
               <dt>Office Address</dt>
@@ -55,11 +59,8 @@ const ENQUIRY_TYPES = [
               <span class="ref-tag">Ref #{{ refId }}</span>
               <h3>Thank you, {{ form.controls.name.value }}</h3>
               <p>
-                @if (sentViaApi()) {
-                  Your enquiry has been sent to {{ mailConfig.recipientEmail }}.
-                } @else {
-                  Your enquiry is ready. Click below to send it via your email app.
-                }
+                Your enquiry has been sent to HemsWatt Life Science. Please keep the reference
+                number.
               </p>
 
               <div class="summary-preview">
@@ -70,9 +71,6 @@ const ENQUIRY_TYPES = [
               </div>
 
               <div class="success-actions">
-                @if (!sentViaApi()) {
-                  <a [href]="mailtoSummaryHref()" class="btn btn-primary">Send via Email App</a>
-                }
                 <button type="button" class="btn btn-secondary" (click)="resetForm()">
                   New Enquiry
                 </button>
@@ -134,8 +132,21 @@ const ENQUIRY_TYPES = [
                 }
               </label>
 
+              <div class="extra-field" aria-hidden="true">
+                <label>
+                  Website
+                  <input type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+                </label>
+              </div>
+
               @if (submitError()) {
-                <p class="error" style="margin-bottom: 0.75rem">{{ submitError() }}</p>
+                <div class="send-error" role="alert">
+                  <p>
+                    Sorry, your enquiry could not be sent. Please send it from your email app or
+                    call {{ company.phoneDisplay }}.
+                  </p>
+                  <a [href]="mailtoSummaryHref()" class="btn btn-secondary">Send via Email App</a>
+                </div>
               }
 
               <button type="submit" class="btn btn-primary submit-btn" [disabled]="submitting()">
@@ -240,6 +251,24 @@ const ENQUIRY_TYPES = [
       font-weight: 600;
     }
 
+    .extra-field {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .send-error {
+      margin-bottom: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      font-size: 0.88rem;
+
+      p {
+        margin-bottom: 0.75rem;
+      }
+    }
+
     .submit-btn {
       width: 100%;
     }
@@ -293,12 +322,10 @@ export class ContactEnquiryComponent {
 
   readonly prefillTopic = input<string | null>(null);
   readonly company = COMPANY_PROFILE;
-  readonly mailConfig = MAIL_ENQUIRY_CONFIG;
   readonly enquiryTypes = ENQUIRY_TYPES;
   readonly submittedRef = signal<string | null>(null);
   readonly submitting = signal(false);
-  readonly sentViaApi = signal(false);
-  readonly submitError = signal<string | null>(null);
+  readonly submitError = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     enquiryType: [ENQUIRY_TYPES[0] as string],
@@ -307,6 +334,8 @@ export class ContactEnquiryComponent {
     phone: ['', [Validators.required, Validators.minLength(8)]],
     email: ['', [Validators.required, Validators.email]],
     message: ['', [Validators.required, Validators.minLength(10)]],
+    // Hidden from people; bots that fill it in are ignored by the server.
+    website: [''],
   });
 
   constructor() {
@@ -315,7 +344,7 @@ export class ContactEnquiryComponent {
       if (topic) {
         this.submittedRef.set(null);
         this.form.controls.message.setValue(
-          `Hello HemsWatt Life Science team, I would like information regarding ${topic}.`
+          `Hello HemsWatt Life Science team, I would like information regarding ${topic}.`,
         );
       }
     });
@@ -327,44 +356,30 @@ export class ContactEnquiryComponent {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.submitting()) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
 
-    this.submitError.set(null);
-    const ref = `HLS-${Math.floor(100000 + Math.random() * 900000)}`;
-    const { mode, endpointUrl, accessKey } = this.mailConfig;
-
-    if (mode === 'mailto' || !endpointUrl) {
-      this.sentViaApi.set(false);
-      this.submittedRef.set(ref);
-      return;
-    }
-
+    this.submitError.set(false);
     this.submitting.set(true);
+    const referenceId = `HLS-${Math.floor(100000 + Math.random() * 900000)}`;
     try {
-      const v = this.form.getRawValue();
-      const payload =
-        mode === 'web3forms'
-          ? { access_key: accessKey, subject: `[${ref}] ${v.enquiryType} - ${v.name}`, ...v }
-          : { referenceId: ref, ...v };
-
-      const res = await fetch(endpointUrl, {
+      const res = await fetch(new URL(ENQUIRY_ENDPOINT, document.baseURI), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ referenceId, ...this.form.getRawValue() }),
       });
-
-      if (!res.ok) {
+      const result = (await res.json()) as { ok?: boolean };
+      if (!res.ok || result.ok !== true) {
         throw new Error(`HTTP ${res.status}`);
       }
-      this.sentViaApi.set(true);
-      this.submittedRef.set(ref);
+      this.submittedRef.set(referenceId);
     } catch {
-      this.submitError.set(
-        'Live mail endpoint could not be reached. Please verify MAIL_ENQUIRY_CONFIG or email us directly.'
-      );
+      this.submitError.set(true);
     } finally {
       this.submitting.set(false);
     }
@@ -374,15 +389,14 @@ export class ContactEnquiryComponent {
     const v = this.form.getRawValue();
     const subject = encodeURIComponent(`[${v.enquiryType}] Enquiry from ${v.name}`);
     const body = encodeURIComponent(
-      `Name: ${v.name}\nOrganization: ${v.organization || 'N/A'}\nPhone: ${v.phone}\nEmail: ${v.email}\n\nMessage:\n${v.message}`
+      `Name: ${v.name}\nOrganization: ${v.organization || 'N/A'}\nPhone: ${v.phone}\nEmail: ${v.email}\n\nMessage:\n${v.message}`,
     );
     return `mailto:${this.company.email}?subject=${subject}&body=${body}`;
   }
 
   resetForm(): void {
     this.submittedRef.set(null);
-    this.sentViaApi.set(false);
-    this.submitError.set(null);
+    this.submitError.set(false);
     this.form.reset({
       enquiryType: ENQUIRY_TYPES[0],
       name: '',
@@ -390,6 +404,7 @@ export class ContactEnquiryComponent {
       phone: '',
       email: '',
       message: '',
+      website: '',
     });
   }
 }

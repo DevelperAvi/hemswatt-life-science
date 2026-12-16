@@ -5,6 +5,28 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { PRODUCTS } from './data/hemswatt.data';
 
+async function sendEnquiry(response: Response): Promise<{ page: HTMLElement; body: any }> {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(response);
+  const harness = await RouterTestingHarness.create('/');
+  await harness.fixture.whenStable();
+  const page = harness.fixture.nativeElement as HTMLElement;
+  const fill = (name: string, value: string) => {
+    const field = page.querySelector(`[formControlName="${name}"]`) as HTMLInputElement;
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+  };
+  fill('name', 'Test Visitor');
+  fill('phone', '+91 9800000000');
+  fill('email', 'visitor@example.com');
+  fill('message', 'Please share product literature.');
+  page.querySelector('form')!.dispatchEvent(new Event('submit'));
+  await new Promise((resolve) => setTimeout(resolve));
+  await harness.fixture.whenStable();
+  const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+  fetchMock.mockRestore();
+  return { page, body };
+}
+
 async function open(url: string): Promise<HTMLElement> {
   const harness = await RouterTestingHarness.create(url);
   await harness.fixture.whenStable();
@@ -54,6 +76,24 @@ describe('App', () => {
     }
     expect(page.textContent).toContain('Daad (Ringworm)');
     expect(page.textContent).toContain('Upcoming Products');
+  });
+
+  it('should send the enquiry form and confirm it', async () => {
+    const { page, body } = await sendEnquiry(Response.json({ ok: true }));
+
+    expect(body).toMatchObject({ name: 'Test Visitor', email: 'visitor@example.com', website: '' });
+    expect(body.referenceId).toMatch(/^HLS-\d{6}$/);
+    expect(page.textContent).toContain('Your enquiry has been sent');
+  });
+
+  it('should offer the email app when sending fails', async () => {
+    const { page } = await sendEnquiry(Response.json({ ok: false }, { status: 502 }));
+
+    expect(page.textContent).toContain('could not be sent');
+    expect(page.textContent).not.toContain('has been sent');
+    expect(page.querySelector('.send-error a')?.getAttribute('href')).toContain(
+      'mailto:hemswatt@hemswatt.com?',
+    );
   });
 
   for (const product of PRODUCTS) {
