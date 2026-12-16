@@ -10,6 +10,9 @@ import { COMPANY_PROFILE } from '../../data/hemswatt.data';
         class="hero-photo"
         src="images/cloxoderm-hero-clean.jpg"
         alt="HemsWatt Life Science presenter holding CloxoDerm 4X Cream"
+        width="1376"
+        height="768"
+        fetchpriority="high"
       />
       <div class="hero-scrim" aria-hidden="true"></div>
 

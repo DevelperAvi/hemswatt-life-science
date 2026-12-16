@@ -36,6 +36,23 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+
+## Deployment to https://hemswatt.com (MilesWeb)
+
+Every push to `main` builds the site and uploads it to MilesWeb
+(`.github/workflows/deploy-milesweb.yml`). One-time setup:
+
+1. In the MilesWeb client area, confirm `hemswatt.com` is **Active** and points to MilesWeb's nameservers.
+2. In cPanel, issue the SSL certificate. `.htaccess` sends all visitors to `https://`.
+3. In GitHub, under **Settings > Secrets and variables > Actions**, add the secrets
+   `MILESWEB_FTP_HOST`, `MILESWEB_FTP_USER` and `MILESWEB_FTP_PASSWORD`.
+   If the FTP account opens directly inside the website folder, also add the variable `MILESWEB_FTP_DIR` = `.`
+4. In the **Actions** tab, run "Deploy to MilesWeb (hemswatt.com)".
+5. Add the site to [Google Search Console](https://search.google.com/search-console) and submit
+   `https://hemswatt.com/sitemap.xml`.
+
+Do not point cPanel's own Git feature at this repository's `main` branch: it copies the source code, not the built website.
+Page title, description and structured data are in `src/index.html`.
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:

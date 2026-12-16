@@ -1,0 +1,66 @@
+name: Deploy to MilesWeb (hemswatt.com)
+
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   MILESWEB_FTP_HOST      server hostname from the MilesWeb welcome email
+#   MILESWEB_FTP_USER      cPanel FTP username
+#   MILESWEB_FTP_PASSWORD  cPanel FTP password
+# Optional repository variable:
+#   MILESWEB_FTP_DIR       website folder, default "public_html"
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "milesweb"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.MILESWEB_FTP_HOST }}
+      FTP_USER: ${{ secrets.MILESWEB_FTP_USER }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build website
+        run: npm run build
+
+      - name: Explain missing secrets
+        if: env.FTP_HOST == '' || env.FTP_USER == ''
+        run: echo "::warning::Not uploaded. Add the MILESWEB_FTP_* secrets described in this workflow file."
+
+      - name: Upload over encrypted FTP
+        if: env.FTP_HOST != '' && env.FTP_USER != ''
+        env:
+          LFTP_PASSWORD: ${{ secrets.MILESWEB_FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.MILESWEB_FTP_DIR || 'public_html' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # index.html goes last so visitors never get a page whose files are not uploaded yet.
+          # Nothing on the server is deleted, so other hosting files are safe.
+          lftp --env-password -u "$FTP_USER" "$FTP_HOST" <<EOF
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set net:max-retries 3
+          set net:timeout 30
+          mirror --reverse --verbose --no-perms --exclude-glob "index.*html" dist/hemswatt-web/browser "$FTP_DIR"
+          cd "$FTP_DIR"
+          put dist/hemswatt-web/browser/index.html
+          EOF

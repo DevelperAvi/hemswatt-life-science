@@ -70,7 +70,9 @@ import { CLOXODERM_4X, UPCOMING_PRODUCTS } from '../../data/hemswatt.data';
             >
               <img
                 src="images/cloxoderm-4x-campaign.jpg"
-                alt="CloxoDerm 4X Cream promotional poster"
+                alt="CloxoDerm 4X Cream 15 g tube and carton by HemsWatt Life Science"
+                width="896"
+                height="1200"
                 loading="lazy"
               />
             </button>
