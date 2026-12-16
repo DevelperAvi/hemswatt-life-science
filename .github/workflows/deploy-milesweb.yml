@@ -1,7 +1,7 @@
 name: Publish build for MilesWeb (hemswatt.com)
 
 # Builds the website and commits the result to the "milesweb" branch.
-# cPanel on MilesWeb pulls that branch, so no hosting password is stored here.
+# MilesWeb's GitHub deployment pulls that branch into public_html, so no hosting password is stored here.
 
 on:
   push:
@@ -47,15 +47,8 @@ jobs:
           fi
           git -C "$out" rm -rfq --ignore-unmatch .
 
-          mkdir -p "$out/site"
-          cp -R dist/hemswatt-web/browser/. "$out/site/"
-          rm -f "$out/site/index.csr.html"
-          cat > "$out/.cpanel.yml" <<'YML'
-          ---
-          deployment:
-            tasks:
-              - /bin/cp -R site/. $HOME/public_html/
-          YML
+          cp -R dist/hemswatt-web/browser/. "$out/"
+          rm -f "$out/index.csr.html"
 
           cd "$out"
           git add -A

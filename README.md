@@ -40,20 +40,13 @@ This will compile your project and store the build artifacts in the `dist/` dire
 ## Deployment to https://hemswatt.com (MilesWeb)
 
 Every push to `main` builds the site and commits the result to the `milesweb` branch
-(`.github/workflows/deploy-milesweb.yml`). cPanel pulls that branch. One-time setup in cPanel:
+(`.github/workflows/deploy-milesweb.yml`). MilesWeb deploys that branch. One-time setup in the MilesWeb panel:
 
-1. **SSL/TLS Status**: run AutoSSL first. `.htaccess` sends all visitors to `https://`.
-2. **Git Version Control > Create**: clone
-   `https://github.com/DevelperAvi/hemswatt-life-science.git` into `repositories/hemswatt`.
-3. **Manage > Basic Information**: set the checked-out branch to `milesweb`.
-4. **Manage > Pull or Deploy**: click **Update from Remote**, then **Deploy HEAD Commit**.
-5. To make updates automatic, add this under **Cron Jobs**, every 15 minutes:
+1. Issue the SSL certificate for `hemswatt.com` and `www`. `.htaccess` sends all visitors to `https://`.
+2. Under **GitHub**, deploy this repository with branch `milesweb` into `public_html`.
+   No Node.js app or build command is needed.
 
-   ```bash
-   cd $HOME/repositories/hemswatt && git pull -q --ff-only origin milesweb && cp -R site/. $HOME/public_html/
-   ```
-
-Do not edit the `milesweb` branch by hand or deploy `main` in cPanel: `main` is source code, not the built website.
+Do not edit the `milesweb` branch by hand or deploy `main` on MilesWeb: `main` is source code, not the built website.
 After launch, submit `https://hemswatt.com/sitemap.xml` in [Google Search Console](https://search.google.com/search-console).
 Page title, description and structured data are in `src/index.html`.
 
