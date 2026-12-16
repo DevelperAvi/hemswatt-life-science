@@ -20,6 +20,9 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://hemswatt.com%{REQUEST_URI} [R=301,L]
 
+  # There is no separate product list page.
+  RewriteRule ^products/?$ /#product [R=302,NE,L]
+
   # Only when the visitor typed /index.html, not when Apache serves it for "/".
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
   RewriteRule ^index\.html$ / [R=301,L]
@@ -40,7 +43,7 @@ ErrorDocument 404 /404.html
   <FilesMatch "-[A-Z0-9]{8}\.(js|css)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
-  <FilesMatch "\.(jpg|ico)$">
+  <FilesMatch "\.(jpg|png|svg|ico)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>
