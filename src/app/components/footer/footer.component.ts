@@ -1,87 +1,95 @@
 import { Component, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { COMPANY_PROFILE, PRODUCTS } from '../../data/hemswatt.data';
+import { COMPANY_PROFILE } from '../../data/hemswatt.data';
 import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [BrandLogoComponent, RouterLink],
+  imports: [BrandLogoComponent],
   template: `
     <footer class="site-footer">
-      <div class="container footer-top">
-        <app-brand-logo [iconSize]="38" theme="dark" [showTagline]="true" />
+      <div class="container">
+        <div class="row">
+          <app-brand-logo [iconSize]="36" theme="dark" />
+          <nav aria-label="Footer navigation">
+            <a href="#home" (click)="go($event, 'home')">Home</a>
+            <a href="#product" (click)="go($event, 'product')">Products</a>
+            <a href="#about" (click)="go($event, 'about')">About</a>
+            <a href="#contact" (click)="go($event, 'contact')">Contact</a>
+          </nav>
+        </div>
 
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="#home" (click)="go($event, 'home')">Home</a>
-          <a href="#product" (click)="go($event, 'product')">Products</a>
-          <a href="#segments" (click)="go($event, 'segments')">Divisions</a>
-          <a href="#about" (click)="go($event, 'about')">About</a>
-          <a href="#contact" (click)="go($event, 'contact')">Contact</a>
-          @for (product of products; track product.slug) {
-            <a [routerLink]="['/products', product.slug]">{{ product.plainName }}</a>
-          }
-        </nav>
-      </div>
-
-      <div class="container footer-bottom">
-        <p>
-          Medical Notice: CloxoDerm™ 4X Cream and AciWatt SP Tablets are prescription (Rx)
-          medicines, to be used only under the guidance of a registered medical practitioner.
-        </p>
-        <p>
-          © {{ company.establishment }} {{ company.brandName }} • {{ company.businessType }} •
-          Proprietor: {{ company.proprietor }}
-        </p>
+        <div class="row details">
+          <address>
+            <a [href]="company.phoneHref">{{ company.phoneDisplay }}</a>
+            <a [href]="company.emailHref">{{ company.email }}</a>
+            <span>{{ company.address }}</span>
+          </address>
+          <p>© {{ company.copyrightYear }} All rights reserved.</p>
+        </div>
       </div>
     </footer>
   `,
   styles: `
     .site-footer {
-      background: var(--navy-deep);
-      color: rgba(255, 255, 255, 0.85);
-      padding: 2.75rem 0 2rem;
+      padding: 1.75rem 0;
+      background: #030e25;
+      color: #b9cbe0;
+      font-size: 0.98rem;
     }
 
-    .footer-top {
+    .row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 1.5rem;
-      padding-bottom: 1.75rem;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 1rem 2rem;
     }
 
-    .footer-links {
+    nav,
+    address {
       display: flex;
       flex-wrap: wrap;
-      gap: 1.35rem;
-      font-size: 0.9rem;
+      gap: 0.5rem 2rem;
+      font-style: normal;
+    }
 
-      a {
-        color: rgba(226, 232, 240, 0.82);
+    a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
 
-        &:hover {
-          color: #ffffff;
-        }
+    nav a {
+      color: #ffffff;
+    }
+
+    .details {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    /* Keeps the text clear of the floating WhatsApp button. */
+    @media (max-width: 1380px) {
+      .details {
+        padding-right: 80px;
       }
     }
 
-    .footer-bottom {
-      padding-top: 1.35rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: rgba(148, 163, 184, 0.85);
+    @media (max-width: 560px) {
+      nav {
+        gap: 0.5rem 1.4rem;
+      }
+
+      address {
+        flex-direction: column;
+      }
     }
   `,
 })
 export class FooterComponent {
   readonly navigateSection = output<string>();
   readonly company = COMPANY_PROFILE;
-  readonly products = PRODUCTS;
 
   go(event: Event, sectionId: string): void {
     event.preventDefault();

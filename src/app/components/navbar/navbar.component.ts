@@ -18,7 +18,7 @@ export interface NavItem {
           (click)="onNavClick($event, 'home')"
           aria-label="HemsWatt Life Science Home"
         >
-          <app-brand-logo [iconSize]="36" [compact]="true" />
+          <app-brand-logo [iconSize]="46" />
         </a>
 
         <nav class="desktop-nav" aria-label="Primary navigation">
@@ -26,6 +26,7 @@ export interface NavItem {
             <a
               [href]="'#' + item.id"
               class="nav-link"
+              [class.mobile-only]="item.id === 'contact'"
               [class.is-active]="activeSection() === item.id"
               (click)="onNavClick($event, item.id)"
             >
@@ -60,6 +61,7 @@ export interface NavItem {
               <a
                 [href]="'#' + item.id"
                 class="mobile-link"
+                [class.is-active]="activeSection() === item.id"
                 (click)="onNavClick($event, item.id)"
               >
                 {{ item.label }}
@@ -81,7 +83,7 @@ export interface NavItem {
     }
 
     .nav-inner {
-      height: 68px;
+      height: 76px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -91,24 +93,33 @@ export interface NavItem {
     .desktop-nav {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: 2rem;
     }
 
     .nav-link {
-      font-size: 0.92rem;
+      font-size: 1rem;
       font-weight: 600;
       color: var(--ink-muted);
       padding: 0.35rem 0;
       border-bottom: 2px solid transparent;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease;
 
       &:hover {
         color: var(--navy);
+        border-bottom-color: #c3cfde;
       }
 
       &.is-active {
         color: var(--navy);
         border-bottom-color: var(--blue);
       }
+    }
+
+    /* The Contact Us button already covers this on wide screens. */
+    .mobile-only {
+      display: none;
     }
 
     .nav-right {
@@ -118,31 +129,54 @@ export interface NavItem {
     }
 
     .nav-btn {
-      padding: 0.55rem 1.05rem;
-      font-size: 0.86rem;
+      min-height: 46px;
+      padding: 0.55rem 1.25rem;
+      font-size: 0.96rem;
     }
 
     .menu-toggle {
       display: none;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
+      gap: 5px;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: #ffffff;
-      padding: 0 8px;
+      padding: 0 12px;
 
       span {
         display: block;
         height: 2px;
         width: 100%;
+        border-radius: 2px;
         background: var(--navy);
+        transition:
+          transform 0.25s ease,
+          opacity 0.2s ease;
+      }
+
+      &[aria-expanded='true'] {
+        span:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+
+        span:nth-child(2) {
+          opacity: 0;
+        }
+
+        span:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
       }
     }
 
+    /* Opens over the page, so the content below does not jump. */
     .mobile-drawer {
+      position: absolute;
+      inset: 100% 0 auto;
+      box-shadow: 0 24px 40px rgba(6, 27, 73, 0.16);
       border-top: 1px solid var(--border);
       background: #ffffff;
       padding: 0.75rem 0 1rem;
@@ -155,9 +189,16 @@ export interface NavItem {
     }
 
     .mobile-link {
-      padding: 0.6rem 0.25rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 1.1rem;
       font-weight: 600;
       color: var(--ink-muted);
+
+      &.is-active {
+        background: #eaf2fb;
+        color: var(--navy);
+      }
     }
 
     @media (max-width: 860px) {
@@ -180,7 +221,6 @@ export class NavbarComponent {
   readonly navItems: NavItem[] = [
     { id: 'home', label: 'Home' },
     { id: 'product', label: 'Products' },
-    { id: 'segments', label: 'Divisions' },
     { id: 'about', label: 'About' },
     { id: 'contact', label: 'Contact' },
   ];

@@ -1,12 +1,5 @@
 export const SITE_URL = 'https://hemswatt.com';
 
-export interface CompanyField {
-  label: string;
-  value: string;
-  copyable?: string;
-  href?: string;
-}
-
 export interface ActiveIngredient {
   id: string;
   name: string;
@@ -21,35 +14,38 @@ export interface IndicationItem {
   description: string;
 }
 
+export interface ProductImage {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+}
+
 export interface Product {
   slug: string;
   name: string;
   /** Name without trademark symbols, for page titles and search engines. */
   plainName: string;
-  headline: string;
+  category: string;
   intro: string;
   compositionLine: string;
   therapeuticClass: string;
   dosageForm: string;
   administrationRoute: string;
   packSize: string;
-  image: { src: string; alt: string; width: number; height: number };
+  /** Backdrop colour behind the pack. */
+  accent: 'gold' | 'sky';
+  /** Pack render with a transparent background, made by design/packs. */
+  packImage: ProductImage;
+  /** Main poster, also used by search engines and link previews. */
+  image: ProductImage;
+  morePosters: ProductImage[];
   ingredients: ActiveIngredient[];
   indications: IndicationItem[];
   rxNote: string;
   safety: string[];
   seoTitle: string;
   seoDescription: string;
-}
-
-export interface SegmentDivision {
-  id: 'allopathic' | 'nutraceutical';
-  name: string;
-  badge: string;
-  headline: string;
-  description: string;
-  focusAreas: string[];
-  marketScope: string;
 }
 
 export interface QualityPillar {
@@ -62,45 +58,21 @@ export const COMPANY_PROFILE = {
   brandName: 'HemsWatt Life Science',
   shortName: 'HemsWatt',
   subBrand: 'LIFE SCIENCE',
-  establishment: '2026',
+  copyrightYear: '2026',
   businessType: 'Proprietorship',
   proprietor: 'Hemant Singh Raja',
   tagline: 'Healing Begins with HemsWatt',
   headOffice: 'Bhopal, Madhya Pradesh, India',
-  address: 'FH02, Near BMHRC Hospital, Bhopal – 462038',
+  address: 'FH02, Near BMHRC Hospital, Bhopal\u00a0–\u00a0462038',
   phoneDisplay: '+91 6232741110',
   phoneHref: 'tel:+916232741110',
+  whatsappHref:
+    'https://wa.me/916232741110?text=Hello%20HemsWatt%20Life%20Science%2C%20I%20have%20an%20enquiry.',
   email: 'hemswatt@hemswatt.com',
   emailHref: 'mailto:hemswatt@hemswatt.com',
   targetMarket: 'India & International',
   businessSegments: 'Allopathic & Nutraceutical',
 } as const;
-
-export const COMPANY_FACT_ROWS: CompanyField[] = [
-  { label: 'Brand Name', value: COMPANY_PROFILE.brandName },
-  { label: 'Establishment', value: COMPANY_PROFILE.establishment },
-  { label: 'Business Type', value: COMPANY_PROFILE.businessType },
-  { label: 'Proprietor', value: COMPANY_PROFILE.proprietor },
-  { label: 'Tagline', value: COMPANY_PROFILE.tagline },
-  { label: 'Head Office', value: COMPANY_PROFILE.headOffice },
-  {
-    label: 'Address',
-    value: COMPANY_PROFILE.address,
-    copyable: COMPANY_PROFILE.address,
-  },
-  {
-    label: 'Phone',
-    value: COMPANY_PROFILE.phoneDisplay,
-    copyable: COMPANY_PROFILE.phoneDisplay,
-    href: COMPANY_PROFILE.phoneHref,
-  },
-  {
-    label: 'Email',
-    value: COMPANY_PROFILE.email,
-    copyable: COMPANY_PROFILE.email,
-    href: COMPANY_PROFILE.emailHref,
-  },
-];
 
 export const QUALITY_PILLARS: QualityPillar[] = [
   {
@@ -133,7 +105,7 @@ export const CLOXODERM_4X: Product = {
   slug: 'cloxoderm-4x-cream',
   name: 'CloxoDerm™ 4X Cream',
   plainName: 'CloxoDerm 4X Cream',
-  headline: 'CloxoDerm™ 4X Cream (15 g • Rx)',
+  category: 'Dermatology',
   intro:
     'CloxoDerm 4X is a prescription skin cream from HemsWatt Life Science that combines an antibacterial, an antiprotozoal, an antifungal and a corticosteroid in one 15 g tube.',
   compositionLine:
@@ -142,12 +114,20 @@ export const CLOXODERM_4X: Product = {
   dosageForm: 'Cream',
   administrationRoute: 'Topical (skin)',
   packSize: '15 g tube',
+  accent: 'sky',
+  packImage: {
+    src: 'images/cloxoderm-4x-pack.webp',
+    alt: 'CloxoDerm 4X Cream tube and carton',
+    width: 1650,
+    height: 963,
+  },
   image: {
     src: 'images/cloxoderm-4x-campaign.jpg',
     alt: 'CloxoDerm 4X Cream 15 g tube and carton by HemsWatt Life Science',
     width: 896,
     height: 1200,
   },
+  morePosters: [],
   ingredients: [
     {
       id: 'ciprofloxacin',
@@ -218,7 +198,7 @@ export const ACIWATT_SP: Product = {
   slug: 'aciwatt-sp-tablets',
   name: 'AciWatt SP Tablets',
   plainName: 'AciWatt SP Tablets',
-  headline: 'AciWatt SP Tablets (10 x 10 • Rx)',
+  category: 'Pain & Inflammation',
   intro:
     'AciWatt SP is a prescription film-coated tablet from HemsWatt Life Science that combines aceclofenac, paracetamol and serratiopeptidase for pain with inflammation.',
   compositionLine: 'Aceclofenac 100 mg, Paracetamol 325 mg & Serratiopeptidase 15 mg Tablets',
@@ -226,12 +206,27 @@ export const ACIWATT_SP: Product = {
   dosageForm: 'Film-coated tablet',
   administrationRoute: 'Oral',
   packSize: '10 x 10 tablets (Alu-Alu)',
+  accent: 'gold',
+  packImage: {
+    src: 'images/aciwatt-sp-pack.webp',
+    alt: 'AciWatt SP Tablets box and strip',
+    width: 1613,
+    height: 1275,
+  },
   image: {
     src: 'images/aciwatt-sp-tablets.jpg',
     alt: 'AciWatt SP aceclofenac, paracetamol and serratiopeptidase tablets, 10 x 10 box and strip',
     width: 864,
     height: 1152,
   },
+  morePosters: [
+    {
+      src: 'images/aciwatt-sp-campaign.jpg',
+      alt: 'Presenter holding the AciWatt SP box and tablet strip',
+      width: 1199,
+      height: 1312,
+    },
+  ],
   ingredients: [
     {
       id: 'aceclofenac',
@@ -269,12 +264,17 @@ export const ACIWATT_SP: Product = {
       title: 'Post-Surgical Inflammation',
       description: 'Pain and swelling after a surgical procedure.',
     },
+    { title: 'Dental Pain', description: 'Toothache and pain after dental treatment.' },
+    { title: 'Back & Muscle Pain', description: 'Back pain and aching muscles.' },
+    { title: 'Sprains & Strains', description: 'Painful, swollen joints or pulled muscles.' },
+    { title: 'Sports Injuries', description: 'Pain and swelling from sports injuries.' },
   ],
   rxNote: 'Take only as prescribed by a registered medical practitioner.',
   safety: [
     'Not suitable for people with an active stomach ulcer or bleeding, severe heart failure, or severe liver or kidney disease.',
     'Do not take if aspirin or another NSAID painkiller has ever caused asthma, hives or an allergic reaction.',
     'Contains paracetamol. Do not combine with other paracetamol medicines, as an overdose can seriously harm the liver.',
+    'Do not take on an empty stomach.',
     'Avoid alcohol, and tell your doctor about blood thinners, blood pressure medicines or other painkillers you take.',
     'Tell your doctor if you are pregnant, planning pregnancy or breastfeeding. NSAIDs must not be taken in late pregnancy.',
     'Stop and get medical help for black stools, vomiting blood, chest pain, breathlessness or yellowing of the skin or eyes.',
@@ -285,40 +285,6 @@ export const ACIWATT_SP: Product = {
 };
 
 export const PRODUCTS: Product[] = [CLOXODERM_4X, ACIWATT_SP];
-
-export const BUSINESS_DIVISIONS: SegmentDivision[] = [
-  {
-    id: 'allopathic',
-    name: 'Allopathic Division',
-    badge: 'Rx Clinical Therapeutics',
-    headline: 'Evidence-Led Prescription Formulations',
-    description:
-      'Focused on dependable therapeutic formulations crafted for practicing clinicians, hospital pharmacies, and regional stockists across India and international corridors.',
-    focusAreas: [
-      'Dermatology & Topical Anti-Infectives (CloxoDerm™ 4X Cream)',
-      'Pain & Inflammation Care (AciWatt SP Tablets)',
-      'Quality-assured dosage forms with strict batch traceability',
-      'Doctor-centric detailing and transparent clinical literature',
-      'PAN-India & International distribution partnerships',
-    ],
-    marketScope: 'India & International',
-  },
-  {
-    id: 'nutraceutical',
-    name: 'Nutraceutical Division',
-    badge: 'Preventive & Restorative Wellness',
-    headline: 'Science-Backed Nutritional & Daily Health Support',
-    description:
-      'Developing modern preventive healthcare and nutritional supplementation aligned with evolving clinical nutrition and lifestyle wellness standards.',
-    focusAreas: [
-      'Preventive daily nutrition & immunity formulations',
-      'Skin, metabolic, and restorative wellness supplementation',
-      'Clean-label ingredient sourcing & stability focus',
-      'Built for domestic retail and international wellness demand',
-    ],
-    marketScope: 'India & International',
-  },
-];
 
 export interface UpcomingProductSlot {
   id: string;

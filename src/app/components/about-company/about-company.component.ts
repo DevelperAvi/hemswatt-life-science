@@ -1,191 +1,145 @@
-import { Component, signal } from '@angular/core';
-import { COMPANY_FACT_ROWS, COMPANY_PROFILE } from '../../data/hemswatt.data';
-import { BrandLogoComponent } from '../brand-logo/brand-logo.component';
+import { Component } from '@angular/core';
+import { COMPANY_PROFILE } from '../../data/hemswatt.data';
 
 @Component({
   selector: 'app-about-company',
   standalone: true,
-  imports: [BrandLogoComponent],
   template: `
-    <section id="about" class="section">
-      <div class="container about-grid">
-        <div class="about-copy">
-          <div class="section-title" style="margin-bottom: 1.5rem">
-            <span class="label">About</span>
-            <h2>{{ company.brandName }}</h2>
+    <section id="about" class="section section-tint">
+      <div class="container">
+        <div class="banner rise">
+          <img
+            src="images/cloxoderm-hero-clean.jpg"
+            alt="HemsWatt Life Science presenter holding CloxoDerm 4X Cream"
+            width="1376"
+            height="768"
+            loading="lazy"
+          />
+          <div class="copy">
+            <h2>A pharmaceutical company from Bhopal</h2>
             <p>
-              Established in {{ company.establishment }} as a {{ company.businessType }} led by
-              Proprietor {{ company.proprietor }}, serving clinicians, pharmacies, and healthcare
-              partners from {{ company.headOffice }}.
+              We serve clinicians, pharmacies and healthcare partners in India
+              and international markets.
             </p>
           </div>
-
-          <div class="logo-box">
-            <app-brand-logo [iconSize]="50" [showTagline]="true" />
-          </div>
         </div>
 
-        <div class="facts-card">
-          <div class="facts-head">
-            <h3>Company Details</h3>
-            @if (copiedLabel()) {
-              <span class="copy-toast">Copied {{ copiedLabel() }}</span>
-            }
+        <dl>
+          <div>
+            <dt>Proprietor</dt>
+            <dd>{{ company.proprietor }}</dd>
           </div>
-
-          <dl class="facts-list">
-            @for (row of factRows; track row.label) {
-              <div class="facts-row">
-                <dt>{{ row.label }}</dt>
-                <dd>
-                  @if (row.href) {
-                    <a [href]="row.href">{{ row.value }}</a>
-                  } @else {
-                    <span>{{ row.value }}</span>
-                  }
-                  @if (row.copyable) {
-                    <button
-                      type="button"
-                      class="copy-btn"
-                      (click)="copyValue(row.label, row.copyable)"
-                      [attr.aria-label]="'Copy ' + row.label"
-                    >
-                      Copy
-                    </button>
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-        </div>
+          <div>
+            <dt>Business type</dt>
+            <dd>{{ company.businessType }}</dd>
+          </div>
+          <div>
+            <dt>Head office</dt>
+            <dd>{{ company.headOffice }}</dd>
+          </div>
+        </dl>
       </div>
     </section>
   `,
   styles: `
-    .about-grid {
-      display: grid;
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: 2.5rem;
-      align-items: start;
-    }
-
-    .logo-box {
-      padding: 1.35rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      display: inline-block;
-    }
-
-    .facts-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem 1.75rem;
-      background: #ffffff;
-    }
-
-    .facts-head {
+    .banner {
+      position: relative;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      min-height: 650px;
+      overflow: hidden;
+      border-radius: 28px;
+      box-shadow: 0 30px 70px rgba(6, 27, 73, 0.14);
 
-      h3 {
-        font-size: 1.12rem;
+      img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: right 30%;
+      }
+
+      /* Lifts the text off the plant and shelf in the photo. */
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #ffffff 20%, rgba(255, 255, 255, 0.85) 42%, transparent 60%);
       }
     }
 
-    .copy-toast {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--blue);
+    .copy {
+      position: relative;
+      z-index: 1;
+      width: 50%;
+      padding: 3.5rem 0 3.5rem 4rem;
     }
 
-    .facts-list {
-      margin: 0;
+    h2 {
+      font-size: clamp(2.1rem, 3.7vw, 3.25rem);
+      font-weight: 750;
+      line-height: 1.08;
+      letter-spacing: -0.038em;
+      text-wrap: balance;
     }
 
-    .facts-row {
+    .copy p {
+      max-width: 36ch;
+      margin-top: 1.4rem;
+      font-size: 1.2rem;
+      line-height: 1.55;
+      color: #33435a;
+    }
+
+    dl {
       display: grid;
-      grid-template-columns: 150px 1fr;
-      gap: 0.75rem;
-      padding: 0.62rem 0;
-      border-bottom: 1px solid var(--border);
-      align-items: center;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3rem;
+      margin: 0;
+      padding-top: 2.25rem;
+    }
 
-      &:last-child {
-        border-bottom: 0;
-      }
+    dt {
+      color: var(--ink-muted);
+    }
 
-      dt {
-        font-size: 0.84rem;
-        color: var(--ink-subtle);
-        font-weight: 600;
-      }
+    dd {
+      margin: 0.1rem 0 0;
+      font-size: 1.12rem;
+      font-weight: 650;
+      color: var(--navy);
+    }
 
-      dd {
-        margin: 0;
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: var(--ink);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.5rem;
+    @media (max-width: 800px) {
+      .banner {
+        display: block;
+        min-height: 0;
+        background: #ffffff;
 
-        a {
-          color: var(--blue);
+        img {
+          position: static;
+          height: 300px;
+        }
 
-          &:hover {
-            text-decoration: underline;
-          }
+        &::after {
+          display: none;
         }
       }
-    }
 
-    .copy-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--ink-muted);
-      border-radius: 6px;
-      padding: 0.18rem 0.5rem;
-      font-size: 0.72rem;
-      font-weight: 600;
-
-      &:hover {
-        border-color: var(--navy);
-        color: var(--navy);
+      .copy {
+        width: auto;
+        padding: 1.75rem 1.5rem 2rem;
       }
-    }
 
-    @media (max-width: 860px) {
-      .about-grid {
+      dl {
         grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .facts-row {
-        grid-template-columns: 1fr;
-        gap: 0.2rem;
+        gap: 1rem;
+        padding-top: 1.75rem;
       }
     }
   `,
 })
 export class AboutCompanyComponent {
   readonly company = COMPANY_PROFILE;
-  readonly factRows = COMPANY_FACT_ROWS;
-  readonly copiedLabel = signal<string | null>(null);
-
-  copyValue(label: string, text: string): void {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    this.copiedLabel.set(label);
-    setTimeout(() => {
-      if (this.copiedLabel() === label) {
-        this.copiedLabel.set(null);
-      }
-    }, 2200);
-  }
 }

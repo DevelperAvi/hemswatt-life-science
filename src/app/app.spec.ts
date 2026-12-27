@@ -44,22 +44,22 @@ describe('App', () => {
 
   afterEach(() => document.querySelector('link[rel="canonical"]')?.remove());
 
-  it('should show the proprietor and link to every product page in the footer', async () => {
+  it('should show the contact details and WhatsApp link on every page', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.textContent).toContain('Hemant Singh Raja');
-    for (const product of PRODUCTS) {
-      expect(compiled.querySelector(`a[href="/products/${product.slug}"]`)).toBeTruthy();
-    }
+    expect(compiled.querySelector('footer')?.textContent).toContain('+91 6232741110');
+    expect(compiled.querySelector('app-whatsapp-button a')?.getAttribute('href')).toContain(
+      'https://wa.me/916232741110',
+    );
   });
 
   it('should display HemsWatt branding and Proprietor Hemant Singh Raja', async () => {
     const page = await open('/');
 
     expect(page.querySelector('h1')?.textContent).toContain('Healing Begins with HemsWatt');
-    expect(page.textContent).toContain('HemsWatt Life Science');
+    expect(document.title).toContain('HemsWatt Life Science');
     expect(page.textContent).toContain('Hemant Singh Raja');
     expect(page.textContent).toContain('Proprietorship');
     expect(page.textContent).not.toContain('Director');
@@ -70,12 +70,29 @@ describe('App', () => {
 
     for (const product of PRODUCTS) {
       expect(page.textContent).toContain(product.name);
+      expect(page.querySelector(`a[href="/products/${product.slug}"]`)).toBeTruthy();
       for (const ingredient of product.ingredients) {
         expect(page.textContent).toContain(ingredient.name);
       }
     }
     expect(page.textContent).toContain('Daad (Ringworm)');
     expect(page.textContent).toContain('Upcoming Products');
+  });
+
+  it('should give every product a banner slide and wrap around', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    const page = harness.fixture.nativeElement as HTMLElement;
+    const next = page.querySelector<HTMLButtonElement>('[aria-label="Next slide"]')!;
+    const active = () => page.querySelector('.slide.is-active')!.textContent;
+
+    for (const product of PRODUCTS) {
+      next.click();
+      await harness.fixture.whenStable();
+      expect(active()).toContain(product.name);
+    }
+    next.click();
+    await harness.fixture.whenStable();
+    expect(active()).toContain('Healing Begins with HemsWatt');
   });
 
   it('should send the enquiry form and confirm it', async () => {

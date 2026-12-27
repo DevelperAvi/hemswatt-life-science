@@ -14,12 +14,11 @@ const ENQUIRY_TYPES = [
   standalone: true,
   imports: [ReactiveFormsModule],
   template: `
-    <section id="contact" class="section section-tint">
+    <section id="contact" class="section contact">
       <div class="container contact-grid">
         <div class="contact-info">
           <div class="section-title" style="margin-bottom: 1.5rem">
-            <span class="label">Contact</span>
-            <h2>Trade &amp; Medical Enquiry</h2>
+            <h2>Talk to our team</h2>
             <p>Reach out for distribution, product literature, or general enquiries.</p>
           </div>
 
@@ -90,7 +89,7 @@ const ENQUIRY_TYPES = [
               <div class="field-row">
                 <label class="field">
                   <span>Full Name *</span>
-                  <input type="text" formControlName="name" placeholder="Your name" />
+                  <input type="text" formControlName="name" autocomplete="name" placeholder="Your name" />
                   @if (showError('name')) {
                     <small class="error">Please enter your name.</small>
                   }
@@ -98,14 +97,14 @@ const ENQUIRY_TYPES = [
 
                 <label class="field">
                   <span>Clinic / Firm</span>
-                  <input type="text" formControlName="organization" placeholder="Optional" />
+                  <input type="text" formControlName="organization" autocomplete="organization" placeholder="Optional" />
                 </label>
               </div>
 
               <div class="field-row">
                 <label class="field">
                   <span>Phone *</span>
-                  <input type="tel" formControlName="phone" placeholder="+91 98XXXXXXXX" />
+                  <input type="tel" formControlName="phone" autocomplete="tel" placeholder="+91 98XXXXXXXX" />
                   @if (showError('phone')) {
                     <small class="error">Enter a valid phone number.</small>
                   }
@@ -113,7 +112,7 @@ const ENQUIRY_TYPES = [
 
                 <label class="field">
                   <span>Email *</span>
-                  <input type="email" formControlName="email" placeholder="you@example.com" />
+                  <input type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
                   @if (showError('email')) {
                     <small class="error">Enter a valid email.</small>
                   }
@@ -159,10 +158,22 @@ const ENQUIRY_TYPES = [
     </section>
   `,
   styles: `
+    .contact {
+      background: radial-gradient(circle at 20% 20%, #15529f, #082657 55%, #05173b);
+
+      h2 {
+        color: #ffffff;
+      }
+
+      .section-title p {
+        color: #d3e3f5;
+      }
+    }
+
     .contact-grid {
       display: grid;
       grid-template-columns: 0.85fr 1.15fr;
-      gap: 2.5rem;
+      gap: 4rem;
       align-items: start;
     }
 
@@ -170,23 +181,24 @@ const ENQUIRY_TYPES = [
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
+
+      > div {
+        padding: 1.35rem 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+      }
 
       dt {
-        font-size: 0.76rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--ink-subtle);
+        color: #b5cbe4;
       }
 
       dd {
         margin: 0.2rem 0 0;
-        font-weight: 600;
-        color: var(--navy);
+        font-size: 1.3rem;
+        font-weight: 650;
+        color: #ffffff;
 
         a {
-          color: var(--blue);
+          color: #ffd45e;
 
           &:hover {
             text-decoration: underline;
@@ -198,30 +210,30 @@ const ENQUIRY_TYPES = [
     .map-link {
       display: block;
       margin-top: 0.25rem;
-      font-size: 0.84rem;
+      font-size: 0.95rem;
     }
 
     .form-card {
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.75rem;
+      border-radius: 24px;
+      padding: clamp(1.35rem, 4vw, 2.75rem);
+      box-shadow: 0 24px 60px rgba(6, 27, 73, 0.1);
     }
 
     .field-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem;
+      gap: 0 1rem;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
-      margin-bottom: 0.95rem;
+      gap: 0.4rem;
+      margin-bottom: 1.15rem;
 
       span {
-        font-size: 0.82rem;
+        font-size: 0.95rem;
         font-weight: 600;
         color: var(--navy);
       }
@@ -230,24 +242,53 @@ const ENQUIRY_TYPES = [
       select,
       textarea {
         width: 100%;
-        padding: 0.68rem 0.85rem;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
+        padding: 0.9rem 1.05rem;
+        border-radius: 12px;
+        border: 1px solid #c3cfde;
         font-family: inherit;
-        font-size: 0.92rem;
+        font-size: 1rem;
         color: var(--ink);
-        background: #ffffff;
+        background-color: #f7fafd;
+        transition:
+          border-color 0.2s ease,
+          background-color 0.2s ease,
+          box-shadow 0.2s ease;
+
+        &:hover {
+          border-color: #8aa0bb;
+        }
+
+        &.ng-invalid.ng-touched {
+          border-color: #dc2626;
+        }
 
         &:focus {
+          background-color: #ffffff;
           outline: none;
           border-color: var(--blue);
+          box-shadow: 0 0 0 3px rgba(21, 89, 184, 0.18);
         }
       }
     }
 
+    .field select {
+      padding-right: 3rem;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23061b49' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 20px;
+      cursor: pointer;
+    }
+
+    .field textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
     .error {
       color: #dc2626;
-      font-size: 0.76rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
@@ -307,6 +348,7 @@ const ENQUIRY_TYPES = [
     @media (max-width: 860px) {
       .contact-grid {
         grid-template-columns: 1fr;
+        gap: 1.75rem;
       }
     }
 

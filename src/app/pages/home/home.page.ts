@@ -3,7 +3,6 @@ import { AboutCompanyComponent } from '../../components/about-company/about-comp
 import { ContactEnquiryComponent } from '../../components/contact-enquiry/contact-enquiry.component';
 import { HeroComponent } from '../../components/hero/hero.component';
 import { ProductShowcaseComponent } from '../../components/product-showcase/product-showcase.component';
-import { SegmentsComponent } from '../../components/segments/segments.component';
 import { NavigationService } from '../../services/navigation.service';
 import { SeoService } from '../../services/seo.service';
 
@@ -13,14 +12,15 @@ import { SeoService } from '../../services/seo.service';
   imports: [
     HeroComponent,
     ProductShowcaseComponent,
-    SegmentsComponent,
     AboutCompanyComponent,
     ContactEnquiryComponent,
   ],
   template: `
-    <app-hero (navigateSection)="nav.goToSection($event)" />
+    <app-hero
+      (navigateSection)="nav.goToSection($event)"
+      (enquireProduct)="nav.enquireAbout($event)"
+    />
     <app-product-showcase (requestProductEnquiry)="nav.enquireAbout($event)" />
-    <app-segments (enquireDivision)="nav.enquireAbout($event)" />
     <app-about-company />
     <app-contact-enquiry [prefillTopic]="nav.enquiryTopic()" />
   `,
@@ -51,7 +51,7 @@ export class HomePage implements AfterViewInit, OnDestroy {
       { rootMargin: '-35% 0px -50% 0px', threshold: 0.01 },
     );
 
-    for (const id of ['home', 'product', 'segments', 'about', 'contact']) {
+    for (const id of ['home', 'product', 'about', 'contact']) {
       const el = document.getElementById(id);
       if (el) {
         this.observer.observe(el);
